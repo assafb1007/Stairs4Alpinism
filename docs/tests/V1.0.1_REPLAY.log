@@ -1,0 +1,21 @@
+Mountaineering_2026-11-30T21_47_52.fit 130 gain 3.60 4.20 fast changes 16
+Mountaineering_2026-12-01T09_24_54.fit 103 gain 2.80 4.00 fast changes 8
+18 {"t":18,"fast":2,"lazy":0,"gain":0,"commit":0,"event":0,"pace":-1,"hr":64,"b":100} {"t":18,"fast":2,"lazy":0,"gain":0,"commit":0,"event":0,"pace":-1,"hr":64,"b":100}
+22 {"t":22,"fast":2,"lazy":0,"gain":0,"commit":0,"event":0,"pace":-1,"hr":63,"b":100} {"t":22,"fast":0,"lazy":0,"gain":0,"commit":0,"event":0,"pace":-1,"hr":63,"b":100}
+24 {"t":24,"fast":0,"lazy":0,"gain":0,"commit":0,"event":0,"pace":-1,"hr":63,"b":100} {"t":24,"fast":0,"lazy":0,"gain":0,"commit":0,"event":0,"pace":-1,"hr":63,"b":100}
+29 {"t":29,"fast":1,"lazy":0,"gain":0.20000000000004547,"commit":0,"event":1,"pace":-1,"hr":63,"b":100} {"t":29,"fast":1,"lazy":0,"gain":0.20000000000004547,"commit":0,"event":1,"pace":-1,"hr":63,"b":100}
+33 {"t":33,"fast":1,"lazy":0,"gain":0.20000000000004547,"commit":0,"event":0,"pace":-1,"hr":64,"b":100} {"t":33,"fast":0,"lazy":0,"gain":0.20000000000004547,"commit":0,"event":0,"pace":-1,"hr":64,"b":100}
+35 {"t":35,"fast":0,"lazy":0,"gain":0.20000000000004547,"commit":0,"event":0,"pace":-1,"hr":64,"b":100} {"t":35,"fast":0,"lazy":0,"gain":0.20000000000004547,"commit":0,"event":0,"pace":-1,"hr":64,"b":100}
+41 {"t":41,"fast":1,"lazy":0,"gain":0.40000000000009095,"commit":0,"event":4,"pace":-1,"hr":63,"b":100} {"t":41,"fast":1,"lazy":0,"gain":0.20000000000004547,"commit":0,"event":1,"pace":-1,"hr":63,"b":100}
+65 {"t":65,"fast":2,"lazy":1,"gain":1.2000000000000455,"commit":1.2000000000000455,"event":2,"pace":117,"hr":89,"b":99.98488700564971} {"t":65,"fast":2,"lazy":1,"gain":2,"commit":2,"event":2,"pace":144,"hr":89,"b":99.98488700564971}
+73 {"t":73,"fast":2,"lazy":2,"gain":1.2000000000000455,"commit":1.2000000000000455,"event":0,"pace":117,"hr":73,"b":99.98121468926553} {"t":73,"fast":0,"lazy":2,"gain":2,"commit":2,"event":0,"pace":144,"hr":73,"b":99.98121468926553}
+76 {"t":76,"fast":2,"lazy":2,"gain":1.2000000000000455,"commit":1.2000000000000455,"event":0,"pace":117,"hr":70,"b":99.98121468926553} {"t":76,"fast":1,"lazy":2,"gain":2.2000000000000455,"commit":2,"event":1,"pace":144,"hr":70,"b":99.98121468926553}
+77 {"t":77,"fast":1,"lazy":2,"gain":1.6000000000001364,"commit":1.2000000000000455,"event":1,"pace":117,"hr":69,"b":99.98121468926553} {"t":77,"fast":1,"lazy":2,"gain":2.400000000000091,"commit":2,"event":0,"pace":144,"hr":69,"b":99.98121468926553}
+97 {"t":97,"fast":2,"lazy":1,"gain":2.800000000000068,"commit":2.800000000000068,"event":2,"pace":262,"hr":91,"b":99.96850282485873} {"t":97,"fast":2,"lazy":1,"gain":4,"commit":4,"event":2,"pace":262,"hr":91,"b":99.96850282485873}
+102 {"t":102,"fast":0,"lazy":0,"gain":2.800000000000068,"commit":2.800000000000068,"event":0,"pace":262,"hr":90,"b":99.96059322033895} {"t":102,"fast":0,"lazy":0,"gain":4,"commit":4,"event":0,"pace":262,"hr":90,"b":99.96059322033895}
+Mountaineering_2026-11-29T15_21_04.fit 118 gain 4.60 4.80 fast changes 6
+Mountaineering_2026-11-30T20_12_41.fit 180 gain 7.00 7.20 fast changes 26
+Mountaineering_2026-11-29T14_10_13.fit 1762 gain 98.80 100.00 fast changes 79
+Mountaineering_2026-11-24T14_49_06.fit 1709 gain 89.00 90.40 fast changes 89
+Mountaineering_2026-11-30T19_50_54.fit 129 gain 5.20 5.40 fast changes 10
+PASS synthetic peak retention, small noise and invariant Lazy/Battery

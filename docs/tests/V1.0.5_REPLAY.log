@@ -1,0 +1,4 @@
+PASS Mountaineering_2026-12-03T10_04_16.fit 1997 rows; non-OPT outputs and packed non-OPT bits identical
+PASS Mountaineering_2026-12-13T09_14_44.fit 2459 rows; non-OPT outputs and packed non-OPT bits identical
+PASS 3h synthetic 10800 rows; non-OPT outputs and packed non-OPT bits identical
+PASS OPT bounds, invalid inputs, independent marker normalization

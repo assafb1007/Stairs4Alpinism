@@ -1,0 +1,9 @@
+PASS anchors, monotonicity, continuity, recovery, clamp, invalid HR, UI colors/geometry, manifest
+Above-anchor extrapolation at HRmax: 252.17 pp/min; no cap
+Mountaineering_2026-11-30T21_47_52.fit records 130 battery 100.000 100.000 recovered 0.000 prediction seconds -1.0 -1.0 metres -1.0 -1.0
+Mountaineering_2026-12-01T09_24_54.fit records 103 battery 99.961 100.000 recovered 0.013 prediction seconds -1.0 -1.0 metres -1.0 -1.0
+Mountaineering_2026-11-24T14_49_06.fit records 1709 battery 85.002 92.442 recovered 1.915 prediction seconds -1.0 -1.0 metres -1.0 -1.0
+Mountaineering_2026-11-29T14_10_13.fit records 1762 battery 77.899 89.397 recovered 1.140 prediction seconds 5807.4 10800.0 metres 329.8 613.2
+Mountaineering_2026-11-29T15_21_04.fit records 118 battery 99.691 99.930 recovered 0.038 prediction seconds -1.0 -1.0 metres -1.0 -1.0
+Mountaineering_2026-11-30T19_50_54.fit records 129 battery 99.665 99.916 recovered 0.027 prediction seconds -1.0 -1.0 metres -1.0 -1.0
+Mountaineering_2026-11-30T20_12_41.fit records 180 battery 99.494 99.933 recovered 0.102 prediction seconds -1.0 -1.0 metres -1.0 -1.0

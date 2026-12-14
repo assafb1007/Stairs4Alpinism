@@ -1,0 +1,31 @@
+PASS non-timer exact equivalence 3h 60 cycles 10800
+PASS non-timer exact equivalence landing 0 180
+PASS non-timer exact equivalence landing 2 180
+PASS non-timer exact equivalence landing 5 180
+PASS non-timer exact equivalence landing 6 180
+PASS non-timer exact equivalence landing 7 180
+PASS non-timer exact equivalence landing 8 180
+PASS non-timer exact equivalence landing 10 180
+PASS non-timer exact equivalence landing 15 180
+PASS non-timer exact equivalence seeded irregular 0 800
+PASS non-timer exact equivalence seeded irregular 1 800
+PASS non-timer exact equivalence seeded irregular 2 800
+PASS non-timer exact equivalence seeded irregular 3 800
+PASS non-timer exact equivalence seeded irregular 4 800
+PASS non-timer exact equivalence seeded irregular 5 800
+PASS non-timer exact equivalence seeded irregular 6 800
+PASS non-timer exact equivalence seeded irregular 7 800
+PASS non-timer exact equivalence seeded irregular 8 800
+PASS non-timer exact equivalence seeded irregular 9 800
+PASS non-timer exact equivalence FIT Mountaineering_2026-11-19T17_39_00.fit 990
+PASS non-timer exact equivalence FIT Mountaineering_2026-11-22T10_06_04.fit 1087
+PASS non-timer exact equivalence FIT Mountaineering_2026-12-02T17_59_38.fit 449
+PASS non-timer exact equivalence FIT Mountaineering_2026-12-03T09_54_32.fit 122
+PASS non-timer exact equivalence FIT Mountaineering_2026-12-03T10_04_16.fit 1997
+PASS non-timer exact equivalence FIT Mountaineering_2026-11-24T14_49_06.fit 1709
+PASS non-timer exact equivalence FIT Mountaineering_2026-11-29T14_10_13.fit 1762
+PASS non-timer exact equivalence FIT Mountaineering_2026-11-29T15_21_04.fit 118
+PASS non-timer exact equivalence FIT Mountaineering_2026-11-30T19_50_54.fit 129
+PASS non-timer exact equivalence FIT Mountaineering_2026-11-30T20_12_41.fit 180
+PASS all six state transitions, visibility boundary, 10-second hold, short states, supersession, clock reset, duplicate seconds, UI callbacks and drain field geometry
+PASS total replay rows 28783 lifecycle/evaluate calls 28986

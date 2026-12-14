@@ -1,0 +1,14 @@
+PASS contiguous all outputs exact, 10800 seconds; window <=1200
+PASS forward gap preserves readiness, expiration correct; age 1181
+PASS delta 20 preserves, delta 21 resets
+PASS backward and invalid clock reset
+Mountaineering_2026-11-24T14_49_06.fit 1709 prediction changed rows 909 final old/new -1 610 battery 92.442
+Mountaineering_2026-11-29T15_21_04.fit 118 prediction changed rows 0 final old/new -1 -1 battery 99.930
+Mountaineering_2026-11-30T19_50_54.fit 129 prediction changed rows 0 final old/new -1 -1 battery 99.916
+Mountaineering_2026-11-30T20_12_41.fit 180 prediction changed rows 0 final old/new -1 -1 battery 99.933
+Mountaineering_2026-11-29T14_10_13.fit 1762 prediction changed rows 0 final old/new 613 613 battery 89.397
+Mountaineering_2026-11-22T10_06_04.fit 1087 prediction changed rows 252 final old/new 495 583 battery 92.988
+Mountaineering_2026-11-19T17_39_00.fit 990 prediction changed rows 0 final old/new 704 704 battery 96.669
+Mountaineering_2026-12-02T17_59_38.fit 449 prediction changed rows 0 final old/new 487 487 battery 97.710
+29Nov synthetic periodic missing second 1758 prediction changed rows 1210 final old/new 373 611 battery 89.536
+PASS FIT replays 8182 rows; non-prediction outputs identical

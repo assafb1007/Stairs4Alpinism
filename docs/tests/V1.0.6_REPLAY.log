@@ -1,0 +1,6 @@
+PASS Mountaineering_2026-12-14T11_24_32.fit 650 rows; all non-OPT-Total outputs identical; maximum OPT Total delta 0.000 m/h
+PASS Mountaineering_2026-12-14T11_52_04.fit 32 rows; all non-OPT-Total outputs identical; maximum OPT Total delta 0.000 m/h
+PASS 3h synthetic 10800 rows; all non-OPT-Total outputs identical; maximum OPT Total delta 9.375 m/h
+PASS gaps duplicates backwards invalid 21 rows; all non-OPT-Total outputs identical; maximum OPT Total delta 0.000 m/h
+PASS exact boundary, initialized fixed size, reset
+PASS manifest resource contract, UI and FIT tools byte identical

@@ -1,0 +1,152 @@
+<uiView onActivate="
+// Register timer first, use a unique text-node ID, retain the source-backed clock.
+$.subscribe('Zapp/{zapp_index}/Output/uiElapsed',function(v){
+ var sec=Math.floor(v);if(!(sec>=0))return;
+ var m=Math.floor(sec/60),s=sec%60;
+ setText('#elapsedWorkoutTime',m+':'+(s<10?'0':'')+s);
+ setStyle('#heartIcon','color',sec%2===0?'#ff4040':'#000000');
+});
+var uiP=-1,uiOpt=300,uiOptTotal=-1,uiTotal=-1,uiState=0;
+function paceIndex(p,opt){
+ if(!(p>=0)||!(opt>0))return -1;
+ var r=p/opt;
+ if(r<0.4)return 0;
+ if(r<0.65)return 1;
+ if(r<0.8)return 2;
+ if(r<0.9)return 3;
+ if(r<=1.1)return Math.min(7,4+Math.floor((r-0.9+0.0000001)/0.05));
+ var edge=1.1,w=0.05;
+ for(var i=0;i<12;i++){w*=1.08;edge+=w;if(r<edge)return 8+i;}
+ return 19;
+}
+// Restore STEP40 single-border rectangles and direct percentage positioning.
+function refreshGauge(){
+ var live=paceIndex(uiP,uiOpt),avg=paceIndex(uiTotal,uiOptTotal);
+ setStyle('#sessionMarker','top',avg>=0?(42.375+1.25*(19-avg))+'%':'-10%');
+ setStyle('#paceMarker','top',live>=0?(42.375+1.25*(19-live))+'%':'-10%');
+}
+function renderState(v){setText('#direction',v===1?'ASC':v===2?'DESC':'LEVEL');setStyle('#direction','color',v===1?'#3B82F6':v===2?'#EAB308':'#22C55E');setStyle('#ascArrow','color',v===1?'#3B82F6':'#000000');setStyle('#descArrow','color',v===2?'#EAB308':'#000000');refreshGauge();}
+$.subscribe('Zapp/{zapp_index}/Output/uiCycles',function(v){setText('#cyclesValue','Cycles : '+Math.round(v));});
+$.subscribe('Zapp/{zapp_index}/Output/uiPace',function(v){uiP=v;setText('#paceValue',v>=0?''+v:'--');refreshGauge();});
+$.subscribe('Zapp/{zapp_index}/Output/uiOpt',function(v){if(v>0)uiOpt=v;refreshGauge();});
+$.subscribe('Zapp/{zapp_index}/Output/uiOptTotal',function(v){uiOptTotal=v;refreshGauge();});
+$.subscribe('Zapp/{zapp_index}/Output/uiTotalPace',function(v){uiTotal=v;setText('#totalPaceValue',v>=0?''+v:'--');refreshGauge();});
+var BATTERY_GREEN_MIN=80,BATTERY_YELLOW_MIN=30,BATTERY_BRICK_COUNT=10,BATTERY_BRICK_STEP=10;
+var BATTERY_GREEN='#22C55E',BATTERY_YELLOW='#EAB308',BATTERY_RED='#EF4444',BATTERY_EMPTY='#333333';
+function renderBattery(v){setText('#battery',Math.round(v)+'%');var color=v>=BATTERY_GREEN_MIN?BATTERY_GREEN:v>=BATTERY_YELLOW_MIN?BATTERY_YELLOW:BATTERY_RED;for(var i=0;i<BATTERY_BRICK_COUNT;i++)setStyle('#batteryBrick'+i,'background-color',v>(BATTERY_BRICK_COUNT-1-i)*BATTERY_BRICK_STEP?color:BATTERY_EMPTY);}
+var uiPredSec=-1,uiPredAlt=-1;
+function refreshPrediction(){
+ var m=Math.floor(uiPredSec/60);
+ var tm=uiPredSec<0?'--':uiPredSec>=10800?'+3hr':Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60)+'hr';
+ var alt=uiPredAlt<0?'--':'+'+uiPredAlt+'m';
+ setText('#predictionCombined',tm+' / '+alt);
+}
+$.subscribe('Zapp/{zapp_index}/Output/logPack1',function(v){var n=Math.round(v);if(!(n>=0&&n<=8388607))return;uiState=n%4;refreshGauge();renderBattery(Math.floor(n/4)%128);var s=Math.floor(n/512)%16384;uiPredSec=s<=10800?s:-1;refreshPrediction();});
+$.subscribe('Zapp/{zapp_index}/Output/logS33Pack6',function(v){var n=Math.round(v);if(n>=0&&n<=16777215&&n%4<=2)renderState(n%4);});
+$.subscribe('Zapp/{zapp_index}/Output/uiDrainHourly',function(v){if(typeof v!=='number'||!isFinite(v)||v<0){setText('#batteryDrain','--%/hr');return;}var d=v.toFixed(1);setText('#batteryDrain',(Number(d)>0?'−':'')+d+'%/hr');});
+$.subscribe('Zapp/{zapp_index}/Output/uiRemainAlt',function(v){uiPredAlt=v;refreshPrediction();});
+// Single text node per A/R/D row; packed duration identifies the Lazy state.
+var uiTimer=-1,uiAscPct=0,uiRestPct=0,uiDescPct=0;
+function renderStateDuration(state){
+ var active=uiTimer>=0?uiTimer%3:-1;
+ var sec=Math.floor(uiTimer/3),m=Math.floor(sec/60),s=sec%60;
+ var suffix=active===state?(sec<60?' '+sec+'s':' '+m+':'+(s<10?'0':'')+s):'';
+ if(state===1)setText('#ascPct','A '+uiAscPct+'%'+suffix);
+ else if(state===2)setText('#descPct','D '+uiDescPct+'%'+suffix);
+ else setText('#restPct','R '+uiRestPct+'%'+suffix);
+}
+function refreshStateDurations(){renderStateDuration(1);renderStateDuration(0);renderStateDuration(2);}
+$.subscribe('Zapp/{zapp_index}/Output/uiRestLeft',function(v){
+ var next=typeof v==='number'&&isFinite(v)&&v>=0?Math.round(v):-1;
+ if(next===uiTimer)return;
+ var old=uiTimer>=0?uiTimer%3:-1;
+ uiTimer=next;var state=uiTimer>=0?uiTimer%3:-1;
+ if(old>=0&&old!==state)renderStateDuration(old);
+ if(state>=0)renderStateDuration(state);
+});
+$.subscribe('Zapp/{zapp_index}/Output/uiAscPct',function(v){uiAscPct=v;renderStateDuration(1);});
+$.subscribe('Zapp/{zapp_index}/Output/uiDescPct',function(v){uiDescPct=v;renderStateDuration(2);});
+$.subscribe('Zapp/{zapp_index}/Output/uiRestPct',function(v){uiRestPct=v;renderStateDuration(0);});
+$.subscribe('Zapp/{zapp_index}/Output/uiHr',function(v){setText('#hr',v>=0?''+v:'--');});
+$.subscribe('Zapp/{zapp_index}/Output/uiAscent',function(v){setText('#totalGainValue',v!==null&&v!==''&&isFinite(v)&&v>=0?Math.round(v)+'m':'--m');});
+
+
+refreshGauge();refreshStateDurations();
+">
+<div id="suuntoplus">
+  <!-- v0.6.9.34: show state stopwatch alongside A/R/D%, move silhouette -4px, upper separator +1px. -->
+  <div class="sp-t-l" style="top:calc(10% - 45%e);left:27%"><span id="elapsedWorkoutTime">0:00</span></div>
+  <div class="sp-t-s" style="top:calc(22% - 45%e);left:12%;color:#ffffff"><span id="cyclesValue">Cycles : 0</span></div>
+  
+  <div class="sp-t-s" style="top:calc(10% - 45%e);left:55%;color:#3B82F6"><span id="ascPct">A 0%</span></div>
+  <div class="sp-t-s" style="top:calc(16% - 45%e);left:55%;color:#22C55E"><span id="restPct">R 0%</span></div>
+  <div class="sp-t-s" style="top:calc(22% - 45%e);left:55%;color:#B07840"><span id="descPct">D 0%</span></div>
+  <!-- One Suunto text node for all directions; setText + setStyle for state and color. -->
+  <div class="sp-t-m" style="top:calc(31% - 45%e);left:12%;color:#22C55E"><span id="direction">LEVEL</span></div>
+  <!-- Original Suunto icon-font arrows, kept in their own fixed boxes; inactive arrow is black. -->
+  <div class="f-ico-m" style="top:calc(31% - 45%e);left:3%;color:#000000"><span id="ascArrow" style="color:#000000">&#xF112;</span></div>
+  <div class="f-ico-m" style="top:calc(31% - 45%e);left:3%;color:#000000"><span id="descArrow" style="color:#000000">&#xF113;</span></div>
+  <div class="sp-t-m p-hc" style="top:calc(31% - 45%e)"><span class="f-ico-m" id="heartIcon" style="color:#ff4040">&#xF101;</span> <span id="hr" style="color:#ffffff">--</span></div>
+  <div class="f-ico-m" style="top:calc(31% - 45%e);left:69%;color:#EAB308">&#xF144;</div>
+  <div class="sp-t-s" style="top:calc(31% - 45%e);left:calc(77% + 5px);color:#EAB308"><span id="totalGainValue">0m</span></div>
+  
+  <div style="top:calc(35% + 2px);left:13%;width:74%;height:1px;background-color:#888888"></div>
+  <!-- STEP43: boxed title and two compact aligned rows, each with units. -->
+  <div style="top:39%;left:12%;width:27%;height:1px;background-color:#EAB308"></div>
+  <div style="top:47%;left:12%;width:27%;height:1px;background-color:#EAB308"></div>
+  <div style="top:39%;left:12%;width:1px;height:8%;background-color:#EAB308"></div>
+  <div style="top:39%;left:39%;width:1px;height:8%;background-color:#EAB308"></div>
+  <div class="sp-t-s" style="top:calc(43% - 45%e - 4px);left:12%;width:27%;text-align:center;color:#EAB308">Pace</div>
+  <div class="sp-t-s" style="top:calc(53% - 45%e);left:5%;font-size:12px;color:#EAB308"><span id="paceLabel">Climb</span></div>
+  <div class="sp-t-s" style="top:calc(53% - 45%e);left:calc(22% - 3px);font-size:16px;color:#EAB308"><span id="paceValue">--</span></div>
+  <div class="sp-t-s" style="top:calc(53% - 45%e);left:calc(37% - 6px);font-size:10px;color:#EAB308">m/h</div>
+  <div class="sp-t-s" style="top:calc(64% - 45%e);left:5%;font-size:12px;color:#EAB308"><span id="totalPaceLabel">Total</span></div>
+  <div class="sp-t-s" style="top:calc(64% - 45%e);left:calc(22% - 3px);font-size:16px;color:#EAB308"><span id="totalPaceValue">--</span></div>
+  <div class="sp-t-s" style="top:calc(64% - 45%e);left:calc(37% - 6px);font-size:10px;color:#EAB308">m/h</div>
+  <!-- Equal 3px bricks / 3px gaps, fixed 6px step; original OPT-relative scale. -->
+  <div style="top:calc(43% + 0px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 6px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 12px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 18px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 24px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 30px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 36px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 42px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 48px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 54px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 60px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 66px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
+  <div style="top:calc(43% + 72px);left:calc(51% - 8px);width:7%;height:3px;background-color:#22C55E"></div>
+  <div style="top:calc(43% + 78px);left:calc(51% - 8px);width:7%;height:3px;background-color:#22C55E"></div>
+  <div style="top:calc(43% + 84px);left:calc(51% - 8px);width:7%;height:3px;background-color:#22C55E"></div>
+  <div style="top:calc(43% + 90px);left:calc(51% - 8px);width:7%;height:3px;background-color:#22C55E"></div>
+  <div style="top:calc(43% + 96px);left:calc(51% - 8px);width:7%;height:3px;background-color:#3B82F6"></div>
+  <div style="top:calc(43% + 102px);left:calc(51% - 8px);width:7%;height:3px;background-color:#3B82F6"></div>
+  <div style="top:calc(43% + 108px);left:calc(51% - 8px);width:7%;height:3px;background-color:#3B82F6"></div>
+  <div style="top:calc(43% + 114px);left:calc(51% - 8px);width:7%;height:3px;background-color:#3B82F6"></div>
+  <!-- STEP40 rectangle mechanism, adapted coordinates and nested sizes. -->
+  <div id="sessionMarker" style="top:-10%;left:calc(51% - 15px);width:calc(7% + 14px);height:2%;border:solid 2px #FFFFFF;box-sizing:border-box"></div>
+  <div id="paceMarker" style="top:-10%;left:calc(51% - 10px);width:calc(7% + 4px);height:2%;border:solid 2px #EAB308;box-sizing:border-box"></div>
+  <!-- Original body.png, native 125x116, inside an explicit anchor container.
+       Avoid unsupported CSS resizing and overlapping 25 unicode vertical bars. -->
+  <div style="top:calc(53% - 50%e);left:calc(78% - 71.5px);width:125px;height:136px"><img class="c-lime" src="body.png" style="width:125px;height:136px" /></div>
+  <!-- Ten green battery rectangles show 100% at startup. -->
+  <div id="batteryBrick0" style="top:calc(53.60% - 13px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick1" style="top:calc(53.60% - 7px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick2" style="top:calc(53.60% - 1px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick3" style="top:calc(53.60% + 5px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick4" style="top:calc(53.60% + 11px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick5" style="top:calc(53.60% + 17px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick6" style="top:calc(53.60% + 23px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick7" style="top:calc(53.60% + 29px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick8" style="top:calc(53.60% + 35px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div id="batteryBrick9" style="top:calc(53.60% + 41px);left:calc(74.25% - 9px);width:7.5%;height:3px;background-color:#22C55E"></div>
+  <div class="sp-t-s" style="top:calc(59.35% - 13px - 45%e);left:calc(78% - 43px);width:100px;text-align:center;color:#ffffff"><span id="battery">100%</span></div>
+  <div class="sp-t-s" style="top:calc(70% - 3px - 45%e);left:calc(78% - 69px);width:120px;text-align:center;font-size:14px;color:#F59E0B"><span id="batteryDrain">0.0%/hr</span></div>
+  <div style="top:40%;left:calc(61% - 8px);width:1px;height:33%;background-color:#dddddd"></div>
+  <div style="top:73%;left:13%;width:74%;height:1px;background-color:#888888"></div>
+  <!-- STEP21: centered compact prediction, no separate value anchors. -->
+  <div class="sp-t-s p-hc" style="top:calc(78% - 45%e);font-size:14px;color:#FFFFFF">Est. Power Remaining</div>
+  <div class="sp-t-s p-hc" style="top:calc(85% - 45%e);font-size:18px;color:#FFFFFF"><span id="predictionCombined">-- / --</span></div>
+</div>
+</uiView>

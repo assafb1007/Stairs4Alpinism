@@ -1,0 +1,117 @@
+{
+  "name": "Stairs4Alpinism_RT",
+  "version": "0.77",
+  "author": "Assaf Ben Yosef",
+  "description": "Stairs4Alpinism RT v1.0.6 DEVELOPMENT CANDIDATE",
+  "type": "feature",
+  "usage": "Stair RT, dynamic OPT, prediction, cumulative battery and packed diagnostics",
+  "modificationTime": 1797242400,
+  "template": [
+    {
+      "name": "t.html"
+    }
+  ],
+  "in": [
+    {
+      "name": "in_hr",
+      "source": "/Activity/Move/-1/HeartRate/Current",
+      "type": "subscribe"
+    },
+    {
+      "name": "in_alt",
+      "source": "/Activity/Move/-1/Altitude/Current",
+      "type": "subscribe"
+    },
+    {
+      "name": "in_time",
+      "source": "/Activity/Move/-1/Duration/Current",
+      "type": "subscribe"
+    }
+  ],
+  "out": [
+    {
+      "name": "uiHr"
+    },
+    {
+      "name": "uiElapsed"
+    },
+    {
+      "name": "uiAscent"
+    },
+    {
+      "name": "uiPace"
+    },
+    {
+      "name": "uiRestLeft"
+    },
+    {
+      "name": "logPack1",
+      "log": true,
+      "shownName": "S24 Pack 1",
+      "format": "Count_Fourdigits"
+    },
+    {
+      "name": "uiAscPct"
+    },
+    {
+      "name": "uiDescPct"
+    },
+    {
+      "name": "uiRestPct"
+    },
+    {
+      "name": "logPack2",
+      "log": true,
+      "shownName": "S24 Pack 2",
+      "format": "Count_Fourdigits"
+    },
+    {
+      "name": "logPack3",
+      "log": true,
+      "shownName": "S24 Pack 3",
+      "format": "Count_Fourdigits"
+    },
+    {
+      "name": "uiOpt"
+    },
+    {
+      "name": "uiOptTotal"
+    },
+    {
+      "name": "uiTotalPace"
+    },
+    {
+      "name": "logS33Pack4",
+      "log": true,
+      "shownName": "S33 Pack 4",
+      "format": "Count_Fourdigits"
+    },
+    {
+      "name": "logS33Pack5",
+      "log": true,
+      "shownName": "S33 Pack 5",
+      "format": "Count_Fourdigits"
+    },
+    {
+      "name": "logS33Pack6",
+      "log": true,
+      "shownName": "S33 Pack 6",
+      "format": "Count_Fourdigits"
+    },
+    {
+      "name": "uiRemainAlt"
+    },
+    {
+      "name": "uiCycles"
+    },
+    {
+      "name": "uiDrainHourly"
+    }
+  ],
+  "image": [
+    {
+      "name": "body.png",
+      "type": "a64"
+    }
+  ]
+}
