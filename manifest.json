@@ -1,11 +1,11 @@
 {
   "name": "Stairs4Alpinism_RT",
-  "version": "0.77",
-  "author": "Assaf Ben Yosef",
-  "description": "Stairs4Alpinism RT v1.0.6 DEVELOPMENT CANDIDATE",
+  "version": "0.82",
+  "author": "Stairs4Alpinism project",
+  "description": "Stairs4Alpinism RT v1.0.7 DEVELOPMENT CANDIDATE",
   "type": "feature",
-  "usage": "Stair RT, dynamic OPT, prediction, cumulative battery and packed diagnostics",
-  "modificationTime": 1797242400,
+  "usage": "Stair RT, Alpine Pace, prediction, cumulative battery and packed diagnostics",
+  "modificationTime": 1797451200,
   "template": [
     {
       "name": "t.html"
@@ -66,19 +66,16 @@
       "format": "Count_Fourdigits"
     },
     {
-      "name": "logPack3",
+      "name": "logS34Pack3",
       "log": true,
-      "shownName": "S24 Pack 3",
+      "shownName": "S34 Pack 3",
       "format": "Count_Fourdigits"
     },
     {
-      "name": "uiOpt"
+      "name": "uiAlpineGain"
     },
     {
-      "name": "uiOptTotal"
-    },
-    {
-      "name": "uiTotalPace"
+      "name": "uiAlpinePace"
     },
     {
       "name": "logS33Pack4",
@@ -93,9 +90,9 @@
       "format": "Count_Fourdigits"
     },
     {
-      "name": "logS33Pack6",
+      "name": "logS34Pack6",
       "log": true,
-      "shownName": "S33 Pack 6",
+      "shownName": "S34 Pack 6",
       "format": "Count_Fourdigits"
     },
     {

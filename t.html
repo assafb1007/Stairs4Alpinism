@@ -1,4 +1,6 @@
 <uiView onActivate="
+$.subscribe('Zapp/{zapp_index}/Output/uiAscent',function(v){setText('#totalGainValue',v!==null&&v!==''&&isFinite(v)&&v>=0?Math.round(v)+'m':'--m');});
+$.subscribe('Zapp/{zapp_index}/Output/uiAlpineGain',function(v){setText('#alpineGainValue',v!==null&&v!==''&&isFinite(v)&&v>=0?'('+Math.round(v)+'m)':'(--m)');});
 // Register timer first, use a unique text-node ID, retain the source-backed clock.
 $.subscribe('Zapp/{zapp_index}/Output/uiElapsed',function(v){
  var sec=Math.floor(v);if(!(sec>=0))return;
@@ -6,7 +8,7 @@ $.subscribe('Zapp/{zapp_index}/Output/uiElapsed',function(v){
  setText('#elapsedWorkoutTime',m+':'+(s<10?'0':'')+s);
  setStyle('#heartIcon','color',sec%2===0?'#ff4040':'#000000');
 });
-var uiP=-1,uiOpt=300,uiOptTotal=-1,uiTotal=-1,uiState=0;
+var uiP=-1,TARGET_PACE=333,uiTotal=-1,uiState=0;
 function paceIndex(p,opt){
  if(!(p>=0)||!(opt>0))return -1;
  var r=p/opt;
@@ -21,16 +23,14 @@ function paceIndex(p,opt){
 }
 // Restore STEP40 single-border rectangles and direct percentage positioning.
 function refreshGauge(){
- var live=paceIndex(uiP,uiOpt),avg=paceIndex(uiTotal,uiOptTotal);
+ var live=paceIndex(uiP,TARGET_PACE),avg=paceIndex(uiTotal,TARGET_PACE);
  setStyle('#sessionMarker','top',avg>=0?(42.375+1.25*(19-avg))+'%':'-10%');
  setStyle('#paceMarker','top',live>=0?(42.375+1.25*(19-live))+'%':'-10%');
 }
 function renderState(v){setText('#direction',v===1?'ASC':v===2?'DESC':'LEVEL');setStyle('#direction','color',v===1?'#3B82F6':v===2?'#EAB308':'#22C55E');setStyle('#ascArrow','color',v===1?'#3B82F6':'#000000');setStyle('#descArrow','color',v===2?'#EAB308':'#000000');refreshGauge();}
 $.subscribe('Zapp/{zapp_index}/Output/uiCycles',function(v){setText('#cyclesValue','Cycles : '+Math.round(v));});
 $.subscribe('Zapp/{zapp_index}/Output/uiPace',function(v){uiP=v;setText('#paceValue',v>=0?''+v:'--');refreshGauge();});
-$.subscribe('Zapp/{zapp_index}/Output/uiOpt',function(v){if(v>0)uiOpt=v;refreshGauge();});
-$.subscribe('Zapp/{zapp_index}/Output/uiOptTotal',function(v){uiOptTotal=v;refreshGauge();});
-$.subscribe('Zapp/{zapp_index}/Output/uiTotalPace',function(v){uiTotal=v;setText('#totalPaceValue',v>=0?''+v:'--');refreshGauge();});
+$.subscribe('Zapp/{zapp_index}/Output/uiAlpinePace',function(v){uiTotal=v;setText('#totalPaceValue',v>=0?''+v:'--');refreshGauge();});
 var BATTERY_GREEN_MIN=80,BATTERY_YELLOW_MIN=30,BATTERY_BRICK_COUNT=10,BATTERY_BRICK_STEP=10;
 var BATTERY_GREEN='#22C55E',BATTERY_YELLOW='#EAB308',BATTERY_RED='#EF4444',BATTERY_EMPTY='#333333';
 function renderBattery(v){setText('#battery',Math.round(v)+'%');var color=v>=BATTERY_GREEN_MIN?BATTERY_GREEN:v>=BATTERY_YELLOW_MIN?BATTERY_YELLOW:BATTERY_RED;for(var i=0;i<BATTERY_BRICK_COUNT;i++)setStyle('#batteryBrick'+i,'background-color',v>(BATTERY_BRICK_COUNT-1-i)*BATTERY_BRICK_STEP?color:BATTERY_EMPTY);}
@@ -42,7 +42,7 @@ function refreshPrediction(){
  setText('#predictionCombined',tm+' / '+alt);
 }
 $.subscribe('Zapp/{zapp_index}/Output/logPack1',function(v){var n=Math.round(v);if(!(n>=0&&n<=8388607))return;uiState=n%4;refreshGauge();renderBattery(Math.floor(n/4)%128);var s=Math.floor(n/512)%16384;uiPredSec=s<=10800?s:-1;refreshPrediction();});
-$.subscribe('Zapp/{zapp_index}/Output/logS33Pack6',function(v){var n=Math.round(v);if(n>=0&&n<=16777215&&n%4<=2)renderState(n%4);});
+$.subscribe('Zapp/{zapp_index}/Output/logS34Pack6',function(v){var n=Math.round(v);if(n>=0&&n<=16777215&&n%4<=2)renderState(n%4);});
 $.subscribe('Zapp/{zapp_index}/Output/uiDrainHourly',function(v){if(typeof v!=='number'||!isFinite(v)||v<0){setText('#batteryDrain','--%/hr');return;}var d=v.toFixed(1);setText('#batteryDrain',(Number(d)>0?'−':'')+d+'%/hr');});
 $.subscribe('Zapp/{zapp_index}/Output/uiRemainAlt',function(v){uiPredAlt=v;refreshPrediction();});
 // Single text node per A/R/D row; packed duration identifies the Lazy state.
@@ -68,7 +68,6 @@ $.subscribe('Zapp/{zapp_index}/Output/uiAscPct',function(v){uiAscPct=v;renderSta
 $.subscribe('Zapp/{zapp_index}/Output/uiDescPct',function(v){uiDescPct=v;renderStateDuration(2);});
 $.subscribe('Zapp/{zapp_index}/Output/uiRestPct',function(v){uiRestPct=v;renderStateDuration(0);});
 $.subscribe('Zapp/{zapp_index}/Output/uiHr',function(v){setText('#hr',v>=0?''+v:'--');});
-$.subscribe('Zapp/{zapp_index}/Output/uiAscent',function(v){setText('#totalGainValue',v!==null&&v!==''&&isFinite(v)&&v>=0?Math.round(v)+'m':'--m');});
 
 
 refreshGauge();refreshStateDurations();
@@ -82,13 +81,13 @@ refreshGauge();refreshStateDurations();
   <div class="sp-t-s" style="top:calc(16% - 45%e);left:55%;color:#22C55E"><span id="restPct">R 0%</span></div>
   <div class="sp-t-s" style="top:calc(22% - 45%e);left:55%;color:#B07840"><span id="descPct">D 0%</span></div>
   <!-- One Suunto text node for all directions; setText + setStyle for state and color. -->
-  <div class="sp-t-m" style="top:calc(31% - 45%e);left:12%;color:#22C55E"><span id="direction">LEVEL</span></div>
+  <div class="sp-t-m" style="top:calc(31% - 45%e);left:9%;font-size:14px;color:#22C55E"><span id="direction">LEVEL</span></div>
   <!-- Original Suunto icon-font arrows, kept in their own fixed boxes; inactive arrow is black. -->
   <div class="f-ico-m" style="top:calc(31% - 45%e);left:3%;color:#000000"><span id="ascArrow" style="color:#000000">&#xF112;</span></div>
   <div class="f-ico-m" style="top:calc(31% - 45%e);left:3%;color:#000000"><span id="descArrow" style="color:#000000">&#xF113;</span></div>
-  <div class="sp-t-m p-hc" style="top:calc(31% - 45%e)"><span class="f-ico-m" id="heartIcon" style="color:#ff4040">&#xF101;</span> <span id="hr" style="color:#ffffff">--</span></div>
-  <div class="f-ico-m" style="top:calc(31% - 45%e);left:69%;color:#EAB308">&#xF144;</div>
-  <div class="sp-t-s" style="top:calc(31% - 45%e);left:calc(77% + 5px);color:#EAB308"><span id="totalGainValue">0m</span></div>
+  <div class="sp-t-m" style="top:calc(31% - 45%e);left:30%;font-size:16px"><span class="f-ico-m" id="heartIcon" style="color:#ff4040">&#xF101;</span> <span id="hr" style="color:#ffffff">--</span></div>
+  <div class="f-ico-m" style="top:calc(31% - 45%e);left:49%;color:#EAB308;font-size:15px">&#xF144;</div>
+  <div class="sp-t-s" style="top:calc(31% - 45%e);left:57%;font-size:14px;color:#EAB308"><span id="totalGainValue">0m</span> <span id="alpineGainValue" style="color:#FFFFFF">(0m)</span></div>
   
   <div style="top:calc(35% + 2px);left:13%;width:74%;height:1px;background-color:#888888"></div>
   <!-- STEP43: boxed title and two compact aligned rows, each with units. -->
@@ -100,9 +99,9 @@ refreshGauge();refreshStateDurations();
   <div class="sp-t-s" style="top:calc(53% - 45%e);left:5%;font-size:12px;color:#EAB308"><span id="paceLabel">Climb</span></div>
   <div class="sp-t-s" style="top:calc(53% - 45%e);left:calc(22% - 3px);font-size:16px;color:#EAB308"><span id="paceValue">--</span></div>
   <div class="sp-t-s" style="top:calc(53% - 45%e);left:calc(37% - 6px);font-size:10px;color:#EAB308">m/h</div>
-  <div class="sp-t-s" style="top:calc(64% - 45%e);left:5%;font-size:12px;color:#EAB308"><span id="totalPaceLabel">Total</span></div>
-  <div class="sp-t-s" style="top:calc(64% - 45%e);left:calc(22% - 3px);font-size:16px;color:#EAB308"><span id="totalPaceValue">--</span></div>
-  <div class="sp-t-s" style="top:calc(64% - 45%e);left:calc(37% - 6px);font-size:10px;color:#EAB308">m/h</div>
+  <div class="sp-t-s" style="top:calc(64% - 45%e);left:5%;font-size:12px;color:#FFFFFF"><span id="totalPaceLabel">Alpine</span></div>
+  <div class="sp-t-s" style="top:calc(64% - 45%e);left:calc(22% - 3px);font-size:16px;color:#FFFFFF"><span id="totalPaceValue">--</span></div>
+  <div class="sp-t-s" style="top:calc(64% - 45%e);left:calc(37% - 6px);font-size:10px;color:#FFFFFF">m/h</div>
   <!-- Equal 3px bricks / 3px gaps, fixed 6px step; original OPT-relative scale. -->
   <div style="top:calc(43% + 0px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
   <div style="top:calc(43% + 6px);left:calc(51% - 8px);width:7%;height:3px;background-color:#EF4444"></div>
